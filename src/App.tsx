@@ -773,7 +773,7 @@ export default function App() {
 
   return (
     <div
-      className="relative w-screen h-screen overflow-hidden bg-slate-900 select-none touch-none"
+      className="fixed inset-0 w-full h-[100dvh] max-h-full overflow-hidden bg-slate-900 select-none touch-none"
       onClick={startAudioOnGesture}
     >
       {/* 1. Three.js Ghibli Simulation Canvas */}
@@ -875,7 +875,7 @@ export default function App() {
       <div
         className={`absolute ${
           settings.deviceMode === 'tablet'
-            ? 'bottom-3 sm:bottom-5 px-4 sm:px-8 md:px-10'
+            ? 'bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] px-4 sm:px-8 md:px-10'
             : 'bottom-3 sm:bottom-6 px-3 sm:px-8'
         } left-0 right-0 pointer-events-none flex justify-between items-end z-20 transition-all`}
       >

@@ -67,6 +67,7 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
   const droneModelRef = useRef<DroneModel | null>(null);
   const foodManagerRef = useRef<FoodShootingManager | null>(null);
   const giftBossManagerRef = useRef<GiftBossShootingManager | null>(null);
+  const resizeHandlerRef = useRef<(() => void) | null>(null);
 
   // References to keep render loop in sync without tearing down canvas
   const controllerStateRef = useRef(controllerState);
@@ -149,16 +150,20 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
 
     // 2. Initialize Renderer
     const container = mountRef.current;
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
+    const rect = container.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width || container.clientWidth || window.innerWidth));
+    const height = Math.max(1, Math.round(rect.height || container.clientHeight || window.innerHeight));
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
       powerPreference: 'high-performance',
       preserveDrawingBuffer: true, // For photo snapshots
     });
-    renderer.setSize(width, height);
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -173,8 +178,18 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
     sceneRef.current = scene;
     scene.fog = new THREE.FogExp2(0xb6d7a8, 0.0065); // Soft Ghibli horizon haze
 
-    // 4. Initialize Camera
-    const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 800);
+    // 4. Initialize Camera (adaptive FOV for tablet aspect ratios to avoid top/bottom cropping)
+    const computeCameraFov = (aspect: number, isTablet: boolean): number => {
+      if (!isTablet) return 60;
+      if (aspect >= 1.25) {
+        return Math.min(74, Math.max(64, 64 + (aspect - 1.33) * 14));
+      }
+      return Math.min(78, Math.max(64, 64 + (1.25 - aspect) * 20));
+    };
+
+    const initialAspect = width / height;
+    const initialFov = computeCameraFov(initialAspect, droneSettingsRef.current.deviceMode === 'tablet');
+    const camera = new THREE.PerspectiveCamera(initialFov, initialAspect, 0.1, 800);
     cameraRef.current = camera;
     camera.position.set(0, 3, 6);
 
@@ -550,21 +565,52 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
 
     frameId = requestAnimationFrame(tick);
 
-    // Resize handler
+    // Resize handler (keeps exact canvas aspect ratio & tablet vertical framing on resize/rotation/browser chrome change)
+    let orientationTimer: number | null = null;
     const handleResize = () => {
       if (!mountRef.current || !rendererRef.current || !cameraRef.current) return;
-      const w = mountRef.current.clientWidth;
-      const h = mountRef.current.clientHeight;
-      cameraRef.current.aspect = w / h;
+      const box = mountRef.current.getBoundingClientRect();
+      const w = Math.round(box.width || mountRef.current.clientWidth);
+      const h = Math.round(box.height || mountRef.current.clientHeight);
+      if (w <= 0 || h <= 0) return;
+      const aspect = w / h;
+      const isTablet = droneSettingsRef.current.deviceMode === 'tablet';
+      cameraRef.current.aspect = aspect;
+      cameraRef.current.fov = computeCameraFov(aspect, isTablet);
       cameraRef.current.updateProjectionMatrix();
-      rendererRef.current.setSize(w, h);
+      rendererRef.current.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+      rendererRef.current.setSize(w, h, false);
     };
 
+    const handleOrientationChange = () => {
+      handleResize();
+      if (orientationTimer !== null) window.clearTimeout(orientationTimer);
+      orientationTimer = window.setTimeout(handleResize, 250);
+    };
+
+    resizeHandlerRef.current = handleResize;
+    handleResize();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            handleResize();
+          })
+        : null;
+    resizeObserver?.observe(container);
+
     window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleOrientationChange);
+    window.visualViewport?.addEventListener('resize', handleResize);
 
     return () => {
       cancelAnimationFrame(frameId);
+      if (orientationTimer !== null) window.clearTimeout(orientationTimer);
+      resizeObserver?.disconnect();
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleOrientationChange);
+      window.visualViewport?.removeEventListener('resize', handleResize);
+      resizeHandlerRef.current = null;
       foodManager.dispose();
       giftBossManager.dispose();
       renderer.dispose();
@@ -613,6 +659,11 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
       }
     }
   }, [environmentTheme]);
+
+  // Re-sync camera FOV & viewport aspect ratio whenever switching between smartphone and tablet mode
+  useEffect(() => {
+    resizeHandlerRef.current?.();
+  }, [droneSettings.deviceMode]);
 
   return (
     <div

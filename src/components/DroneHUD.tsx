@@ -109,7 +109,13 @@ export const DroneHUD: React.FC<DroneHUDProps> = ({
   const isTablet = deviceMode === 'tablet';
 
   return (
-    <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-2 sm:p-3 md:p-5 select-none z-10 max-w-full overflow-hidden">
+    <div
+      className={`absolute inset-0 pointer-events-none flex flex-col justify-between select-none z-10 max-w-full overflow-hidden ${
+        isTablet
+          ? 'pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] px-2.5 sm:px-4'
+          : 'p-2 sm:p-3 md:p-5'
+      }`}
+    >
       {/* Top Area Stack: Single-Row Collapsible Tabs Bar + Mission Card Row + RTH Banner */}
       <div className="flex flex-col items-center gap-1.5 sm:gap-2 w-full max-w-full">
         {/* Top Single-Line Row: Every tab is individually foldable & aligned cleanly in 1 line */}

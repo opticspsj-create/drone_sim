@@ -21,7 +21,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md overflow-y-auto select-none">
-      <div className="relative w-full max-w-2xl bg-gradient-to-b from-[#fbf8f2] to-[#f4ede1] text-slate-800 rounded-3xl shadow-2xl border-2 border-[#e6dbc8] overflow-hidden my-auto max-h-[92vh] flex flex-col [word-break:keep-all]">
+      <div className="relative w-full max-w-2xl bg-gradient-to-b from-[#fbf8f2] to-[#f4ede1] text-slate-800 rounded-3xl shadow-2xl border-2 border-[#e6dbc8] overflow-hidden my-auto max-h-[92dvh] flex flex-col [word-break:keep-all]">
         {/* Ghibli style Header Banner (High-Contrast) */}
         <div className="relative bg-gradient-to-r from-[#1d4b42] via-[#245c51] to-[#2b6b5e] p-4 sm:p-6 text-white text-center border-b border-emerald-950/30">
           {/* Close button if not initial screen */}
