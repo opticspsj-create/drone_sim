@@ -28,8 +28,8 @@ export const VirtualStick: React.FC<VirtualStickProps> = ({
   const [isEngaged, setIsEngaged] = useState(false);
   const activeTouchIdRef = useRef<number | null>(null);
 
-  // Scaled radius: Reduced by 50% for tablet landscape ergonomics
-  const radius = isTablet ? 42 : 54; // Max radius in pixels (tablet 50% reduced)
+  // Scaled radius: Enlarged by 50% on tablet for comfortable thumb control
+  const radius = isTablet ? 63 : 54; // Max radius in pixels (tablet +50% enlarged)
   const deadzone = 0.08;
 
   const handlePointerDown = (clientX: number, clientY: number, touchId?: number) => {
@@ -155,7 +155,7 @@ export const VirtualStick: React.FC<VirtualStickProps> = ({
         onTouchCancel={resetStick}
         onMouseDown={onMouseDown}
         className={`relative ${
-          isTablet ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-32 h-32 sm:w-36 sm:h-36'
+          isTablet ? 'w-36 h-36 sm:w-[168px] sm:h-[168px]' : 'w-32 h-32 sm:w-36 sm:h-36'
         } rounded-full bg-slate-950/25 backdrop-blur-[2px] border ${accentBorder} flex items-center justify-center cursor-pointer shadow-lg transition-all duration-300 ${
           isEngaged
             ? 'opacity-85 sm:opacity-95 ring-2 ring-white/35 bg-slate-950/45 scale-[1.02]'
@@ -163,24 +163,24 @@ export const VirtualStick: React.FC<VirtualStickProps> = ({
         }`}
         style={{ touchAction: 'none' }}
       >
-        {/* Direction Labels for kids/beginners: Soft and discreet (50% compact on tablet) */}
+        {/* Direction Labels for kids/beginners */}
         <span
-          className={`absolute ${isTablet ? 'top-1 text-[8px] sm:text-[9px]' : 'top-2 text-[10px]'} font-bold text-amber-200/75 pointer-events-none drop-shadow-sm`}
+          className={`absolute ${isTablet ? 'top-2.5 text-xs sm:text-[13px]' : 'top-2 text-[10px]'} font-bold text-amber-200/75 pointer-events-none drop-shadow-sm`}
         >
           ▲ {directions.up}
         </span>
         <span
-          className={`absolute ${isTablet ? 'bottom-1 text-[8px] sm:text-[9px]' : 'bottom-2 text-[10px]'} font-medium text-white/50 pointer-events-none drop-shadow-sm`}
+          className={`absolute ${isTablet ? 'bottom-2.5 text-xs sm:text-[13px]' : 'bottom-2 text-[10px]'} font-medium text-white/50 pointer-events-none drop-shadow-sm`}
         >
           ▼ {directions.down}
         </span>
         <span
-          className={`absolute ${isTablet ? 'left-1 text-[8px] sm:text-[9px]' : 'left-2 text-[10px]'} font-medium text-white/50 pointer-events-none drop-shadow-sm`}
+          className={`absolute ${isTablet ? 'left-2.5 text-xs sm:text-[13px]' : 'left-2 text-[10px]'} font-medium text-white/50 pointer-events-none drop-shadow-sm`}
         >
           ◀ {directions.left}
         </span>
         <span
-          className={`absolute ${isTablet ? 'right-1 text-[8px] sm:text-[9px]' : 'right-2 text-[10px]'} font-medium text-white/50 pointer-events-none drop-shadow-sm`}
+          className={`absolute ${isTablet ? 'right-2.5 text-xs sm:text-[13px]' : 'right-2 text-[10px]'} font-medium text-white/50 pointer-events-none drop-shadow-sm`}
         >
           {directions.right} ▶
         </span>
@@ -190,14 +190,14 @@ export const VirtualStick: React.FC<VirtualStickProps> = ({
         <div className="absolute h-full w-[1px] bg-white/10 pointer-events-none" />
         <div
           className={`absolute ${
-            isTablet ? 'w-12 h-12' : 'w-16 h-16'
+            isTablet ? 'w-[72px] h-[72px]' : 'w-16 h-16'
           } rounded-full border border-white/10 pointer-events-none`}
         />
 
-        {/* Thumb Knob: Translucent Pill (50% smaller on tablet) */}
+        {/* Thumb Knob: Enlarged by 50% on tablet */}
         <div
           className={`${
-            isTablet ? 'w-10 h-10 sm:w-11 sm:h-11' : 'w-13 h-13 sm:w-14 sm:h-14'
+            isTablet ? 'w-[60px] h-[60px] sm:w-[66px] sm:h-[66px]' : 'w-13 h-13 sm:w-14 sm:h-14'
           } rounded-full ${
             isEngaged ? knobActiveGlow : knobIdleGlow
           } border backdrop-blur-sm shadow-md flex items-center justify-center font-bold text-xs pointer-events-none transition-transform duration-75`}
@@ -207,7 +207,7 @@ export const VirtualStick: React.FC<VirtualStickProps> = ({
         >
           <div
             className={`${
-              isTablet ? 'w-2.5 h-2.5' : 'w-3.5 h-3.5'
+              isTablet ? 'w-4 h-4' : 'w-3.5 h-3.5'
             } rounded-full bg-white/30 ring-1 ring-white/50`}
           />
         </div>
