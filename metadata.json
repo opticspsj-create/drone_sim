@@ -1,0 +1,6 @@
+{
+  "name": "스카이 버디 (Sky Buddy) - 지브리 감성 초보자 드론 시뮬레이터",
+  "description": "초보자 및 청소년을 위한 따뜻한 지브리 스타일 3D 드론 시뮬레이터. 양손 가상 조종기와 단계별 비행 미션으로 기초부터 착륙까지 재미있게 조종해보세요.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
